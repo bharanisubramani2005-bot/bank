@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# SQLite database (auto-created on first run)
+*.db
+*.db-shm
+*.db-wal
+
+# PM2 logs
+logs/*.log
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Precision Editorial | Finance Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#005db5",
+                        "on-primary": "#f6f7ff",
+                        "secondary": "#496277",
+                        "tertiary": "#5d5c78",
+                        "error": "#9f403d",
+                        "background": "#f7f9fb",
+                        "surface": "#f7f9fb",
+                        "on-surface": "#2a3439",
+                        "on-surface-variant": "#566166",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-low": "#f0f4f7",
+                        "surface-container": "#e8eff3",
+                        "surface-container-high": "#e1e9ee",
+                        "surface-container-highest": "#d9e4ea",
+                        "outline": "#717c82",
+                        "outline-variant": "#a9b4b9",
+                        "secondary-container": "#cbe6ff",
+                        "on-secondary-container": "#3b5469",
+                        "error-container": "#fe8983",
+                        "on-error-container": "#752121",
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"
+                    },
+                    fontFamily: {
+                        "headline": ["Manrope", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.3);
+        }
+
+        .dark {
+            --glass-bg: rgba(26, 28, 30, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+            vertical-align: middle;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            cursor: default;
+        }
+
+        .headline-font {
+            font-family: 'Manrope', sans-serif;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .stagger-1 {
+            animation-delay: 0.1s;
+        }
+
+        .stagger-2 {
+            animation-delay: 0.2s;
+        }
+
+        .stagger-3 {
+            animation-delay: 0.3s;
+        }
+
+        .hover-lift {
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(0, 93, 181, 0.12);
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-sheet {
+            background: #fff;
+            border-radius: 2.5rem 2.5rem 0 0;
+            width: 100%;
+            max-width: 640px;
+            padding: 2rem;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open .modal-sheet {
+            transform: translateY(0);
+        }
+
+        .dark .modal-sheet {
+            background: #1a1c1e;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #2a3439;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 300;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Nav active */
+        .nav-item.active {
+            color: #005db5;
+        }
+
+        .nav-item.active .nav-dot {
+            display: block;
+        }
+
+        .nav-dot {
+            display: none;
+            width: 16px;
+            height: 4px;
+            background: #005db5;
+            border-radius: 999px;
+        }
+
+        /* Section pages */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* Viewer badge */
+        #viewer-badge {
+            display: none;
+        }
+
+        .viewer-mode #viewer-badge {
+            display: flex;
+        }
+
+        .viewer-mode #fab-btn {
+            display: none;
+        }
+
+        input,
+        select,
+        textarea {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Sidebar */
+        .sidebar-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(3px);
+            z-index: 150;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .sidebar-drawer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 280px;
+            background: #fff;
+            z-index: 160;
+            transform: translateX(-100%);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .dark .sidebar-drawer {
+            background: #1a1c1e;
+        }
+
+        .sidebar-overlay.open .sidebar-drawer {
+            transform: translateX(0);
+        }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 20px;
+            border-radius: 999px;
+            margin: 0 12px;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+            font-size: 14px;
+            font-weight: 600;
+            color: #566166;
+        }
+
+        .sidebar-nav-item:hover {
+            background: #e8eff3;
+            color: #2a3439;
+        }
+
+        .sidebar-nav-item.active {
+            background: #dbeafe;
+            color: #005db5;
+            font-weight: 700;
+        }
+
+        .sidebar-nav-item.active .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-on-surface min-h-screen">
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Sidebar Overlay + Drawer -->
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()">
+        <div class="sidebar-drawer" onclick="event.stopPropagation()">
+            <!-- Sidebar Header -->
+            <div class="flex items-center justify-between px-6 py-5 border-b border-surface-container-high">
+                <div class="flex items-center gap-3">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Precision" alt="Avatar"
+                        class="w-10 h-10 rounded-full border-2 border-surface-container">
+                    <div>
+                        <p class="headline-font font-bold text-sm text-on-surface">Precision Editorial</p>
+                        <p class="text-[10px] font-semibold text-on-surface-variant" id="sidebar-role-label">Admin</p>
+                    </div>
+                </div>
+                <button onclick="closeSidebar()" class="p-2 hover:bg-surface-container rounded-full transition-colors">
+                    <span class="material-symbols-outlined text-on-surface-variant text-sm">close</span>
+                </button>
+            </div>
+
+            <!-- Nav Items -->
+            <nav class="flex-1 py-4 space-y-1 overflow-y-auto">
+                <p class="text-[9px] font-black text-on-surface-variant uppercase tracking-[0.2em] px-8 py-2">Main</p>
+                <div class="sidebar-nav-item active" id="sb-portfolio" onclick="sidebarNav('portfolio')">
+                    <span class="material-symbols-outlined">dashboard</span>
+                    Portfolio
+                </div>
+                <div class="sidebar-nav-item" id="sb-analytics" onclick="sidebarNav('analytics')">
+                    <span class="material-symbols-outlined">insights</span>
+                    Analytics
+                </div>
+                <div class="sidebar-nav-item" id="sb-history" onclick="sidebarNav('history')">
+                    <span class="material-symbols-outlined">receipt_long</span>
+                    History
+                </div>
+
+                <p class="text-[9px] font-black text-on-surface-variant uppercase tracking-[0.2em] px-8 py-2 mt-2">
+                    Manage</p>
+                <div class="sidebar-nav-item" id="sb-reports" onclick="sidebarNav('reports')">
+                    <span class="material-symbols-outlined">assessment</span>
+                    Reports
+                </div>
+                <div class="sidebar-nav-item" id="sb-settings" onclick="sidebarNav('settings')">
+                    <span class="material-symbols-outlined">settings</span>
+                    Settings
+                </div>
+            </nav>
+
+            <!-- Sidebar Footer -->
+            <div class="border-t border-surface-container-high px-6 py-5 space-y-3">
+                <!-- Role switcher in sidebar -->
+                <p class="text-[9px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Role</p>
+                <div class="flex gap-2">
+                    <button onclick="setRole('admin'); updateSidebarRole();"
+                        class="flex-1 py-2 text-xs font-bold rounded-full border border-surface-container-high hover:bg-surface-container transition-colors"
+                        id="sb-role-admin">Admin</button>
+                    <button onclick="setRole('viewer'); updateSidebarRole();"
+                        class="flex-1 py-2 text-xs font-bold rounded-full border border-surface-container-high hover:bg-surface-container transition-colors"
+                        id="sb-role-viewer">Viewer</button>
+                </div>
+                <button onclick="sidebarNav('settings')"
+                    class="w-full flex items-center gap-3 text-sm font-semibold text-on-surface-variant hover:text-on-surface transition-colors py-1">
+                    <span class="material-symbols-outlined text-sm">help_outline</span> Help & Preferences
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="glass sticky top-0 z-50 w-full h-16 flex items-center justify-between px-6 shadow-sm">
+        <div class="flex items-center gap-3">
+            <button class="p-2 hover:bg-surface-container rounded-full transition-colors" onclick="toggleSidebar()">
+                <span class="material-symbols-outlined text-primary">menu</span>
+            </button>
+            <h1 class="headline-font font-bold text-lg tracking-tight">Precision Editorial</h1>
+        </div>
+
+        <!-- Role Switcher -->
+        <div class="glass rounded-full p-1 flex items-center shadow-inner">
+            <button id="role-admin" onclick="setRole('admin')"
+                class="px-4 py-1.5 text-xs font-bold rounded-full bg-primary text-on-primary transition-all shadow-sm">Admin</button>
+            <button id="role-viewer" onclick="setRole('viewer')"
+                class="px-4 py-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors">Viewer</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Viewer badge -->
+            <span id="viewer-badge"
+                class="items-center gap-1 text-[10px] font-black uppercase tracking-widest text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
+                <span class="material-symbols-outlined text-xs">visibility</span> Read Only
+            </span>
+            <div class="h-8 w-8 rounded-full bg-primary-container overflow-hidden border-2 border-surface-container">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Precision" alt="User Avatar"
+                    class="w-full h-full object-cover">
+            </div>
+        </div>
+    </header>
+
+    <main class="pb-28 max-w-2xl mx-auto">
+
+        <!-- PORTFOLIO PAGE -->
+        <div id="page-portfolio" class="page active p-6 space-y-8">
+            <section class="animate-fade-in stagger-1">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-on-surface-variant text-sm font-semibold tracking-wide uppercase">Architecture
+                            Overview</p>
+                        <h2 class="headline-font text-4xl font-extrabold tracking-tight text-on-surface mt-1">Portfolio
+                            Health</h2>
+                    </div>
+                    <button id="fab-dashboard" onclick="openModal()"
+                        class="bg-primary text-on-primary p-3 rounded-2xl shadow-lg shadow-primary/20 active:scale-95 transition-all">
+                        <span class="material-symbols-outlined">add</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Summary Cards -->
+            <section class="grid grid-cols-3 gap-3 animate-fade-in stagger-2" id="summary-cards">
+                <div
+                    class="bg-surface-container-lowest p-4 rounded-[1.75rem] shadow-sm border border-surface-container hover-lift">
+                    <p class="text-[9px] font-black text-on-surface-variant uppercase tracking-[0.15em]">Balance</p>
+                    <p class="headline-font text-lg font-black text-on-surface mt-1" id="card-balance">₹0</p>
+                </div>
+                <div
+                    class="bg-surface-container-lowest p-4 rounded-[1.75rem] shadow-sm border border-surface-container hover-lift">
+                    <p class="text-[9px] font-black text-on-surface-variant uppercase tracking-[0.15em]">Income</p>
+                    <p class="headline-font text-lg font-black text-primary mt-1" id="card-income">₹0</p>
+                </div>
+                <div
+                    class="bg-surface-container-lowest p-4 rounded-[1.75rem] shadow-sm border border-surface-container hover-lift">
+                    <p class="text-[9px] font-black text-on-surface-variant uppercase tracking-[0.15em]">Expense</p>
+                    <p class="headline-font text-lg font-black text-error mt-1" id="card-expense">₹0</p>
+                </div>
+            </section>
+
+            <!-- Chart -->
+            <section class="space-y-4 animate-fade-in stagger-2">
+                <div
+                    class="bg-surface-container-lowest p-6 rounded-[2.5rem] shadow-sm border border-surface-container-high">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="headline-font font-bold text-sm">Portfolio Trajectory</h3>
+                            <p class="text-[10px] text-on-surface-variant font-semibold">6-month trend</p>
+                        </div>
+                        <span class="text-xs font-black text-primary bg-primary/5 px-3 py-1 rounded-full">+18.4%</span>
+                    </div>
+                    <div class="relative h-40 w-full overflow-hidden">
+                        <svg class="w-full h-full" viewBox="0 0 400 160" preserveAspectRatio="none">
+                            <path d="M 0 120 Q 80 100, 160 130 T 320 60 L 400 30" fill="none"
+                                stroke="url(#lineGradient)" stroke-width="4" stroke-linecap="round" />
+                            <path d="M 0 120 Q 80 100, 160 130 T 320 60 L 400 30 L 400 160 L 0 160 Z"
+                                fill="url(#areaGradient)" opacity="0.1" />
+                            <circle cx="320" cy="60" r="6" fill="#005db5" stroke="white" stroke-width="2">
+                                <animate attributeName="r" values="6;8;6" dur="2s" repeatCount="indefinite" />
+                            </circle>
+                            <defs>
+                                <linearGradient id="lineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" style="stop-color:#bfd5ff;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#005db5;stop-opacity:1" />
+                                </linearGradient>
+                                <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#005db5;stop-opacity:0.2" />
+                                    <stop offset="100%" style="stop-color:#005db5;stop-opacity:0" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div
+                            class="absolute top-[10px] left-[70%] -translate-x-1/2 bg-on-surface text-surface text-[10px] py-1.5 px-3 rounded-lg font-bold shadow-xl">
+                            ₹4.2L Peak
+                            <div
+                                class="absolute bottom-[-4px] left-1/2 -translate-x-1/2 w-2 h-2 bg-on-surface rotate-45">
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        class="flex justify-between mt-6 px-2 text-[10px] font-bold text-on-surface-variant tracking-widest">
+                        <span>JAN</span><span>FEB</span><span>MAR</span><span
+                            class="text-primary border-b-2 border-primary">APR</span><span>MAY</span><span>JUN</span>
+                    </div>
+                </div>
+
+                <!-- Category Donut -->
+                <div
+                    class="bg-surface-container-lowest p-8 rounded-[2.5rem] shadow-sm border border-surface-container-high flex items-center justify-between gap-8">
+                    <div class="relative w-32 h-32 flex-shrink-0">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                            <circle class="stroke-surface-container-high" cx="18" cy="18" fill="none" r="16"
+                                stroke-width="3"></circle>
+                            <circle class="stroke-primary" cx="18" cy="18" fill="none" r="16" stroke-dasharray="65, 100"
+                                stroke-width="4" stroke-linecap="round"></circle>
+                            <circle class="stroke-tertiary" cx="18" cy="18" fill="none" r="16"
+                                stroke-dasharray="25, 100" stroke-dashoffset="-65" stroke-width="4"
+                                stroke-linecap="round"></circle>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span class="text-[10px] font-bold text-on-surface-variant uppercase">Top</span>
+                            <span class="text-xs font-black text-on-surface">65%</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 space-y-4">
+                        <h3 class="headline-font font-bold text-sm">Key Allocations</h3>
+                        <div class="space-y-3" id="category-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Activity -->
+            <section class="space-y-4 animate-fade-in stagger-3">
+                <div class="flex justify-between items-center px-2">
+                    <h3 class="headline-font font-bold text-xl tracking-tight">Recent Activity</h3>
+                    <button onclick="showPage('history')"
+                        class="group flex items-center gap-1 text-primary text-xs font-black uppercase tracking-tighter hover:underline">
+                        Expand Log
+                        <span
+                            class="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                    </button>
+                </div>
+                <div class="space-y-3" id="recent-list"></div>
+            </section>
+        </div>
+
+        <!-- ANALYTICS PAGE -->
+        <div id="page-analytics" class="page p-6 space-y-6">
+            <section>
+                <p class="text-on-surface-variant text-sm font-semibold tracking-wide uppercase">Deep Dive</p>
+                <h2 class="headline-font text-4xl font-extrabold tracking-tight text-on-surface mt-1">Insights</h2>
+            </section>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div
+                    class="bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container col-span-2">
+                    <p class="text-[9px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Highest Spending
+                        Category</p>
+                    <p class="headline-font text-2xl font-black text-error mt-1" id="insight-top-category">—</p>
+                    <p class="text-xs text-on-surface-variant mt-1" id="insight-top-amount"></p>
+                </div>
+                <div
+                    class="bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container">
+                    <p class="text-[9px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Total Income</p>
+                    <p class="headline-font text-xl font-black text-primary mt-1" id="insight-income">₹0</p>
+                </div>
+                <div
+                    class="bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container">
+                    <p class="text-[9px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Total Expenses
+                    </p>
+                    <p class="headline-font text-xl font-black text-error mt-1" id="insight-expense">₹0</p>
+                </div>
+                <div
+                    class="bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container col-span-2">
+                    <p class="text-[9px] font-black text-on-surface-variant uppercase tracking-[0.2em] mb-3">Category
+                        Breakdown</p>
+                    <div id="insight-breakdown" class="space-y-3"></div>
+                </div>
+                <div
+                    class="bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container col-span-2">
+                    <p class="text-[9px] font-black text-on-surface-variant uppercase tracking-[0.2em] mb-1">Top Income
+                        Source</p>
+                    <p class="headline-font text-lg font-black text-on-surface" id="insight-top-income">—</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- HISTORY PAGE -->
+        <div id="page-history" class="page">
+            <!-- Filter Bar -->
+            <div class="px-6 py-5 bg-surface sticky top-16 z-40 border-b border-surface-container">
+                <div class="flex flex-col gap-4 max-w-2xl mx-auto">
+                    <div class="relative group">
+                        <span
+                            class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline-variant transition-colors group-focus-within:text-primary">search</span>
+                        <input id="search-input" type="text" placeholder="Search transactions..."
+                            oninput="renderHistory()"
+                            class="w-full h-14 pl-12 pr-4 bg-surface-container-lowest border border-surface-container-high rounded-[1.25rem] text-sm focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all placeholder:text-outline-variant outline-none shadow-sm" />
+                    </div>
+                    <div class="flex gap-2 overflow-x-auto pb-1" style="-ms-overflow-style:none;scrollbar-width:none;">
+                        <button onclick="setFilter('all')" id="filter-all"
+                            class="px-6 py-2 rounded-full bg-primary text-on-primary text-xs font-black uppercase tracking-widest shadow-lg shadow-primary/20 whitespace-nowrap">All</button>
+                        <button onclick="setFilter('income')" id="filter-income"
+                            class="px-6 py-2 rounded-full bg-surface-container-lowest text-on-surface-variant text-xs font-bold uppercase tracking-widest border border-surface-container-high hover:bg-surface-container transition-colors whitespace-nowrap">Income</button>
+                        <button onclick="setFilter('expense')" id="filter-expense"
+                            class="px-6 py-2 rounded-full bg-surface-container-lowest text-on-surface-variant text-xs font-bold uppercase tracking-widest border border-surface-container-high hover:bg-surface-container transition-colors whitespace-nowrap">Expense</button>
+                        <button onclick="toggleSort()" id="sort-btn"
+                            class="ml-auto flex items-center gap-1 text-xs font-bold text-primary px-3 whitespace-nowrap">
+                            Newest <span class="material-symbols-outlined text-xs">expand_more</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-6 space-y-6 max-w-2xl mx-auto">
+                <!-- Stats -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div
+                        class="bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container">
+                        <p class="text-[9px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Monthly
+                            Volume</p>
+                        <p class="headline-font text-2xl font-black text-on-surface mt-1" id="hist-volume">₹0</p>
+                    </div>
+                    <div
+                        class="bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container">
+                        <p class="text-[9px] font-black text-on-surface-variant uppercase tracking-[0.2em]">Transactions
+                        </p>
+                        <p class="headline-font text-2xl font-black text-on-surface mt-1" id="hist-count">0</p>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="headline-font font-black text-xl tracking-tight px-2 mb-4">Detailed Log</h2>
+                    <div class="space-y-3" id="history-list"></div>
+                    <div id="history-empty" class="hidden text-center py-16 text-on-surface-variant">
+                        <span class="material-symbols-outlined text-5xl mb-3 block">receipt_long</span>
+                        <p class="font-semibold">No transactions found</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- REPORTS PAGE -->
+        <div id="page-reports" class="page p-6 space-y-6">
+            <section>
+                <p class="text-on-surface-variant text-sm font-semibold tracking-wide uppercase">Export & Review</p>
+                <h2 class="headline-font text-4xl font-extrabold tracking-tight text-on-surface mt-1">Reports</h2>
+            </section>
+            <div class="space-y-4">
+                <button onclick="exportCSV()"
+                    class="w-full bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container-high flex items-center gap-4 hover-lift text-left">
+                    <div class="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-primary">download</span>
+                    </div>
+                    <div>
+                        <p class="headline-font font-bold text-sm">Export as CSV</p>
+                        <p class="text-xs text-on-surface-variant mt-0.5">Download all transactions</p>
+                    </div>
+                    <span class="material-symbols-outlined text-outline-variant ml-auto">chevron_right</span>
+                </button>
+                <button onclick="exportJSON()"
+                    class="w-full bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container-high flex items-center gap-4 hover-lift text-left">
+                    <div class="w-12 h-12 rounded-2xl bg-tertiary/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-tertiary">data_object</span>
+                    </div>
+                    <div>
+                        <p class="headline-font font-bold text-sm">Export as JSON</p>
+                        <p class="text-xs text-on-surface-variant mt-0.5">Full data snapshot</p>
+                    </div>
+                    <span class="material-symbols-outlined text-outline-variant ml-auto">chevron_right</span>
+                </button>
+                <div
+                    class="bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container-high">
+                    <p class="headline-font font-bold text-sm mb-3">Summary Snapshot</p>
+                    <div class="space-y-2 text-sm" id="report-summary"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS PAGE -->
+        <div id="page-settings" class="page p-6 space-y-6">
+            <section>
+                <p class="text-on-surface-variant text-sm font-semibold tracking-wide uppercase">Preferences</p>
+                <h2 class="headline-font text-4xl font-extrabold tracking-tight text-on-surface mt-1">Settings</h2>
+            </section>
+            <div class="space-y-3">
+                <div
+                    class="bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container-high flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-primary text-sm">dark_mode</span>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm">Dark Mode</p>
+                            <p class="text-xs text-on-surface-variant">Toggle theme</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleDark()" id="dark-toggle"
+                        class="w-12 h-6 rounded-full bg-surface-container-high relative transition-colors">
+                        <div id="dark-knob"
+                            class="w-5 h-5 rounded-full bg-white shadow absolute top-0.5 left-0.5 transition-all"></div>
+                    </button>
+                </div>
+                <div
+                    class="bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container-high flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-error/10 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-error text-sm">delete_forever</span>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-sm">Clear All Data</p>
+                            <p class="text-xs text-on-surface-variant">Reset to defaults</p>
+                        </div>
+                    </div>
+                    <button onclick="clearData()"
+                        class="px-4 py-2 text-xs font-bold text-error border border-error/30 rounded-full hover:bg-error/5 transition-colors">Clear</button>
+                </div>
+                <div
+                    class="bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container-high">
+                    <p class="font-semibold text-sm mb-1">Current Role</p>
+                    <p class="text-xs text-on-surface-variant" id="settings-role-label">Admin — Full access</p>
+                </div>
+                <div
+                    class="bg-surface-container-lowest p-5 rounded-[1.75rem] shadow-sm border border-surface-container-high">
+                    <p class="font-semibold text-sm mb-3">Users <span
+                            class="text-[10px] font-bold text-on-surface-variant">(from backend)</span></p>
+                    <div id="settings-users-list" class="text-xs text-on-surface-variant">Loading users...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FAB -->
+    <button id="fab-btn" onclick="openModal()"
+        class="fixed bottom-24 right-6 w-16 h-16 rounded-full bg-primary shadow-2xl shadow-primary/40 flex items-center justify-center text-on-primary active:scale-90 transition-all z-50">
+        <span class="material-symbols-outlined text-3xl" style="font-variation-settings:'wght' 700;">add</span>
+    </button>
+
+    <!-- Bottom Nav -->
+    <nav
+        class="fixed bottom-0 left-0 right-0 glass px-6 h-20 flex items-center justify-between z-50 rounded-t-[2.5rem] shadow-[0_-12px_40px_rgba(0,0,0,0.05)] border-t border-surface-container-highest">
+        <button onclick="showPage('portfolio')"
+            class="nav-item active flex flex-col items-center gap-1.5 transition-colors" id="nav-portfolio">
+            <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">dashboard</span>
+            <span class="text-[10px] font-black uppercase tracking-tighter">Portfolio</span>
+            <div class="nav-dot"></div>
+        </button>
+        <button onclick="showPage('analytics')"
+            class="nav-item flex flex-col items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors"
+            id="nav-analytics">
+            <span class="material-symbols-outlined">insights</span>
+            <span class="text-[10px] font-bold uppercase tracking-tighter">Analytics</span>
+            <div class="nav-dot"></div>
+        </button>
+        <button onclick="showPage('history')"
+            class="nav-item flex flex-col items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors"
+            id="nav-history">
+            <span class="material-symbols-outlined">receipt_long</span>
+            <span class="text-[10px] font-bold uppercase tracking-tighter">History</span>
+            <div class="nav-dot"></div>
+        </button>
+        <button onclick="showPage('reports')"
+            class="nav-item flex flex-col items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors"
+            id="nav-reports">
+            <span class="material-symbols-outlined">assessment</span>
+            <span class="text-[10px] font-bold uppercase tracking-tighter">Reports</span>
+            <div class="nav-dot"></div>
+        </button>
+        <button onclick="showPage('settings')"
+            class="nav-item flex flex-col items-center gap-1.5 text-on-surface-variant hover:text-primary transition-colors"
+            id="nav-settings">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="text-[10px] font-bold uppercase tracking-tighter">Settings</span>
+            <div class="nav-dot"></div>
+        </button>
+    </nav>
+
+    <!-- Add Transaction Modal -->
+    <div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+        <div class="modal-sheet">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="headline-font text-xl font-extrabold">New Transaction</h2>
+                <button onclick="closeModal()" class="p-2 hover:bg-surface-container rounded-full transition-colors">
+                    <span class="material-symbols-outlined text-on-surface-variant">close</span>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-on-surface-variant uppercase tracking-widest block mb-1.5">Name
+                        / Description</label>
+                    <input id="form-name" type="text" placeholder="e.g. Office Rent"
+                        class="w-full h-12 px-4 bg-surface-container-lowest border border-surface-container-high rounded-[1rem] text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label
+                            class="text-xs font-bold text-on-surface-variant uppercase tracking-widest block mb-1.5">Type</label>
+                        <select id="form-type"
+                            class="w-full h-12 px-4 bg-surface-container-lowest border border-surface-container-high rounded-[1rem] text-sm outline-none focus:border-primary transition-all">
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label
+                            class="text-xs font-bold text-on-surface-variant uppercase tracking-widest block mb-1.5">Category</label>
+                        <select id="form-category"
+                            class="w-full h-12 px-4 bg-surface-container-lowest border border-surface-container-high rounded-[1rem] text-sm outline-none focus:border-primary transition-all">
+                            <option>Revenue</option>
+                            <option>Assets</option>
+                            <option>Operational</option>
+                            <option>Marketing</option>
+                            <option>Fees</option>
+                            <option>Payroll</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label
+                            class="text-xs font-bold text-on-surface-variant uppercase tracking-widest block mb-1.5">Amount
+                            (₹)</label>
+                        <input id="form-amount" type="number" placeholder="0" min="1"
+                            class="w-full h-12 px-4 bg-surface-container-lowest border border-surface-container-high rounded-[1rem] text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all" />
+                    </div>
+                    <div>
+                        <label
+                            class="text-xs font-bold text-on-surface-variant uppercase tracking-widest block mb-1.5">Date</label>
+                        <input id="form-date" type="date"
+                            class="w-full h-12 px-4 bg-surface-container-lowest border border-surface-container-high rounded-[1rem] text-sm outline-none focus:border-primary transition-all" />
+                    </div>
+                </div>
+                <div id="form-error" class="hidden text-xs text-error font-semibold px-1"></div>
+                <button onclick="submitTransaction()"
+                    class="w-full h-14 bg-primary text-on-primary font-black rounded-[1rem] text-sm uppercase tracking-widest active:scale-95 transition-all shadow-lg shadow-primary/20">
+                    Add Transaction
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ════════════════════════════════════════════════════════
+        //  PRECISION EDITORIAL — Frontend connected to Backend API
+        //  Backend must be running at http://localhost:3000
+        // ════════════════════════════════════════════════════════
+
+        const API = 'http://localhost:3000/api';
+
+        // Seeded user IDs — pulled from db.js seed order.
+        // On first run, open http://localhost:3000/api/users in browser
+        // (with x-user-id of any admin) and paste real IDs here.
+        // For demo purposes these map to role names via the role switcher.
+        const ROLE_HEADERS = {
+            admin: null,   // Will be set after fetching users
+            viewer: null,
+        };
+
+        let currentRole = localStorage.getItem('pe_role') || 'admin';
+        let currentUserId = localStorage.getItem('pe_user_id') || null;
+        let currentFilter = 'all';
+        let sortAsc = false;
+        let cachedUsers = [];   // populated on init
+
+        // ─── API HELPER ──────────────────────────────────────────
+        async function api(path, options = {}) {
+            const headers = { 'Content-Type': 'application/json' };
+            if (currentUserId) headers['x-user-id'] = currentUserId;
+
+            try {
+                const res = await fetch(API + path, { ...options, headers });
+                const json = await res.json();
+                if (!res.ok) throw new Error(json.error || 'API error');
+                return json;
+            } catch (err) {
+                // If backend is unreachable show a banner once
+                if (err.message.includes('fetch') || err.message.includes('Failed')) {
+                    showBanner();
+                }
+                throw err;
+            }
+        }
+
+        // ─── OFFLINE BANNER ──────────────────────────────────────
+        function showBanner() {
+            if (document.getElementById('offline-banner')) return;
+            const b = document.createElement('div');
+            b.id = 'offline-banner';
+            b.innerHTML = `
+        <div style="position:fixed;top:64px;left:0;right:0;z-index:999;background:#9f403d;color:#fff;text-align:center;padding:10px 16px;font-size:12px;font-weight:700;letter-spacing:0.05em;">
+            ⚠ Backend offline — run <code style="background:rgba(255,255,255,0.2);padding:2px 6px;border-radius:4px;">node server.js</code> in your terminal, then refresh.
+        </div>`;
+            document.body.appendChild(b);
+        }
+
+        // ─── ROLE & USER MANAGEMENT ──────────────────────────────
+        async function initUsers() {
+            // Try to fetch users list to get real IDs for role switching
+            try {
+                // Temporarily use no user-id to get a guest token, then try admin fetch
+                const tempId = cachedUsers.find(u => u.role === 'admin')?.id || currentUserId;
+                if (!tempId) return;
+                const res = await fetch(API + '/users', {
+                    headers: { 'Content-Type': 'application/json', 'x-user-id': tempId }
+                });
+                if (res.ok) {
+                    const json = await res.json();
+                    cachedUsers = json.data || [];
+                    // Auto-assign currentUserId to first admin if not set
+                    if (!currentUserId) {
+                        const admin = cachedUsers.find(u => u.role === 'admin' && u.status === 'active');
+                        if (admin) {
+                            currentUserId = admin.id;
+                            localStorage.setItem('pe_user_id', admin.id);
+                        }
+                    }
+                    renderUsersList();
+                }
+            } catch (_) { /* silent — users list is optional */ }
+        }
+
+        function setRole(role) {
+            currentRole = role;
+            localStorage.setItem('pe_role', role);
+
+            // Switch currentUserId to a matching-role user if available
+            const match = cachedUsers.find(u => u.role === role && u.status === 'active');
+            if (match) {
+                currentUserId = match.id;
+                localStorage.setItem('pe_user_id', match.id);
+            }
+
+            const body = document.body;
+            const adminBtn = document.getElementById('role-admin');
+            const viewerBtn = document.getElementById('role-viewer');
+
+            if (role === 'admin') {
+                body.classList.remove('viewer-mode');
+                adminBtn.className = 'px-4 py-1.5 text-xs font-bold rounded-full bg-primary text-on-primary transition-all shadow-sm';
+                viewerBtn.className = 'px-4 py-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors';
+                document.getElementById('settings-role-label').textContent = 'Admin — Full access';
+            } else {
+                body.classList.add('viewer-mode');
+                viewerBtn.className = 'px-4 py-1.5 text-xs font-bold rounded-full bg-primary text-on-primary transition-all shadow-sm';
+                adminBtn.className = 'px-4 py-1.5 text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors';
+                document.getElementById('settings-role-label').textContent = 'Viewer — Read only';
+            }
+            updateSidebarRole();
+            showToast('Switched to ' + role.charAt(0).toUpperCase() + role.slice(1) + ' mode');
+            loadAll();
+        }
+
+        function renderUsersList() {
+            const el = document.getElementById('settings-users-list');
+            if (!el || cachedUsers.length === 0) return;
+            el.innerHTML = cachedUsers.map(u => `
+        <div class="flex items-center justify-between py-2 border-b border-surface-container last:border-0">
+            <div>
+                <p class="text-sm font-semibold">${u.name}</p>
+                <p class="text-[10px] text-on-surface-variant">${u.email}</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-full ${u.role === 'admin' ? 'bg-primary/10 text-primary' :
+                    u.role === 'analyst' ? 'bg-tertiary/10 text-tertiary' :
+                        'bg-surface-container text-on-surface-variant'
+                }">${u.role}</span>
+                <span class="text-[9px] font-semibold ${u.status === 'active' ? 'text-green-600' : 'text-error'}">${u.status}</span>
+            </div>
+        </div>
+    `).join('');
+        }
+
+        // ─── NAVIGATION ──────────────────────────────────────────
+        const pages = ['portfolio', 'analytics', 'history', 'reports', 'settings'];
+        function showPage(name) {
+            pages.forEach(p => {
+                document.getElementById('page-' + p).classList.remove('active');
+                const nav = document.getElementById('nav-' + p);
+                nav.classList.remove('active', 'text-primary');
+                nav.classList.add('text-on-surface-variant');
+            });
+            document.getElementById('page-' + name).classList.add('active');
+            const activeNav = document.getElementById('nav-' + name);
+            activeNav.classList.add('active', 'text-primary');
+            activeNav.classList.remove('text-on-surface-variant');
+
+            ['portfolio', 'analytics', 'history', 'reports', 'settings'].forEach(p => {
+                const el = document.getElementById('sb-' + p);
+                if (el) el.classList.toggle('active', p === name);
+            });
+
+            document.getElementById('fab-btn').style.display =
+                (name === 'portfolio' || name === 'history') ? '' : 'none';
+
+            if (name === 'history') loadHistory();
+            if (name === 'analytics') loadAnalytics();
+            if (name === 'reports') loadReports();
+        }
+
+        // ─── FORMAT HELPERS ──────────────────────────────────────
+        function fmtAmt(n) {
+            n = Number(n) || 0;
+            if (n >= 100000) return '₹' + (n / 100000).toFixed(1) + 'L';
+            if (n >= 1000) return '₹' + (n / 1000).toFixed(0) + 'K';
+            return '₹' + n.toLocaleString('en-IN');
+        }
+        function fmtFull(n) { return '₹' + (Number(n) || 0).toLocaleString('en-IN'); }
+        function fmtDate(d) {
+            return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        // ─── SKELETON LOADER ─────────────────────────────────────
+        function skeleton(lines = 3) {
+            return Array(lines).fill(`
+        <div class="bg-surface-container-lowest p-5 rounded-[1.5rem] border border-surface-container-high animate-pulse">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-surface-container"></div>
+                <div class="flex-1 space-y-2">
+                    <div class="h-3 bg-surface-container rounded w-2/3"></div>
+                    <div class="h-2 bg-surface-container rounded w-1/3"></div>
+                </div>
+                <div class="h-4 bg-surface-container rounded w-20"></div>
+            </div>
+        </div>`).join('');
+        }
+
+        // ─── LOAD ALL (portfolio page) ───────────────────────────
+        async function loadAll() {
+            loadSummary();
+            loadRecent();
+            loadCategoryList();
+        }
+
+        async function loadSummary() {
+            try {
+                const { data } = await api('/dashboard/summary');
+                document.getElementById('card-balance').textContent = fmtAmt(data.netBalance);
+                document.getElementById('card-income').textContent = fmtAmt(data.totalIncome);
+                document.getElementById('card-expense').textContent = fmtAmt(data.totalExpenses);
+            } catch (_) {
+                document.getElementById('card-balance').textContent = '—';
+                document.getElementById('card-income').textContent = '—';
+                document.getElementById('card-expense').textContent = '—';
+            }
+        }
+
+        async function loadRecent() {
+            const el = document.getElementById('recent-list');
+            el.innerHTML = skeleton(3);
+            try {
+                const { data } = await api('/dashboard/summary');
+                const list = data.recentActivity || [];
+                if (list.length === 0) { el.innerHTML = '<p class="text-center text-on-surface-variant py-8 text-sm">No recent activity</p>'; return; }
+                el.innerHTML = list.map(t => `
+            <div class="bg-surface-container-lowest p-5 flex items-center justify-between rounded-[1.5rem] shadow-sm border border-surface-container-high hover-lift">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-primary/5 flex items-center justify-center">
+                        <span class="material-symbols-outlined ${t.type === 'income' ? 'text-primary' : 'text-error'}">${t.icon || 'receipt'}</span>
+                    </div>
+                    <div>
+                        <p class="headline-font text-sm font-bold text-on-surface">${t.name}</p>
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mt-0.5">${t.category} • ${fmtDate(t.date)}</p>
+                    </div>
+                </div>
+                <p class="headline-font font-black ${t.type === 'income' ? 'text-primary' : 'text-error'}">${t.type === 'income' ? '+' : '-'}${fmtFull(t.amount)}</p>
+            </div>
+        `).join('');
+            } catch (_) {
+                el.innerHTML = '<p class="text-center text-error py-8 text-sm">Could not load recent activity</p>';
+            }
+        }
+
+        async function loadCategoryList() {
+            try {
+                const { data } = await api('/dashboard/categories');
+                const expenses = data.filter(d => d.type === 'expense').sort((a, b) => b.total - a.total).slice(0, 3);
+                const colors = ['bg-primary', 'bg-tertiary', 'bg-outline-variant'];
+                document.getElementById('category-list').innerHTML = expenses.length
+                    ? expenses.map(([,], i) => '').join('') // placeholder replaced below
+                    : '<p class="text-xs text-on-surface-variant">No expense data</p>';
+
+                document.getElementById('category-list').innerHTML = expenses.map((c, i) => `
+            <div class="flex items-center justify-between group">
+                <div class="flex items-center gap-3">
+                    <div class="w-2.5 h-2.5 rounded-sm ${colors[i] || 'bg-outline'} group-hover:scale-125 transition-transform"></div>
+                    <span class="text-xs font-semibold">${c.category}</span>
+                </div>
+                <span class="headline-font text-xs font-bold text-on-surface">${fmtFull(c.total)}</span>
+            </div>
+        `).join('') || '<p class="text-xs text-on-surface-variant">No data yet</p>';
+            } catch (_) { }
+        }
+
+        // ─── HISTORY PAGE ────────────────────────────────────────
+        function setFilter(f) {
+            currentFilter = f;
+            ['all', 'income', 'expense'].forEach(x => {
+                const btn = document.getElementById('filter-' + x);
+                btn.className = x === f
+                    ? 'px-6 py-2 rounded-full bg-primary text-on-primary text-xs font-black uppercase tracking-widest shadow-lg shadow-primary/20 whitespace-nowrap'
+                    : 'px-6 py-2 rounded-full bg-surface-container-lowest text-on-surface-variant text-xs font-bold uppercase tracking-widest border border-surface-container-high hover:bg-surface-container transition-colors whitespace-nowrap';
+            });
+            loadHistory();
+        }
+
+        function toggleSort() {
+            sortAsc = !sortAsc;
+            document.getElementById('sort-btn').innerHTML = sortAsc
+                ? 'Oldest <span class="material-symbols-outlined text-xs">expand_less</span>'
+                : 'Newest <span class="material-symbols-outlined text-xs">expand_more</span>';
+            loadHistory();
+        }
+
+        async function loadHistory() {
+            const query = (document.getElementById('search-input')?.value || '').trim();
+            const el = document.getElementById('history-list');
+            const empty = document.getElementById('history-empty');
+            el.innerHTML = skeleton(4);
+            empty.classList.add('hidden');
+
+            try {
+                const params = new URLSearchParams({
+                    sort: 'date', order: sortAsc ? 'asc' : 'desc', limit: 50,
+                });
+                if (currentFilter !== 'all') params.set('type', currentFilter);
+                if (query) params.set('search', query);
+
+                const { data, pagination } = await api('/transactions?' + params);
+
+                document.getElementById('hist-volume').textContent = fmtFull(data.reduce((s, t) => s + t.amount, 0));
+                document.getElementById('hist-count').textContent = (pagination?.total || data.length) + ' items';
+
+                if (data.length === 0) { el.innerHTML = ''; empty.classList.remove('hidden'); return; }
+
+                el.innerHTML = data.map(t => `
+            <div class="bg-surface-container-lowest p-5 rounded-[2rem] flex items-center justify-between border border-surface-container-high shadow-sm hover:translate-x-2 transition-transform cursor-pointer group">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl ${t.type === 'income' ? 'bg-secondary-container/40 text-on-secondary-container' : 'bg-error-container/10 text-error'} flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined">${t.icon || 'receipt'}</span>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="headline-font text-sm font-bold text-on-surface">${t.name}</h3>
+                            <span class="px-2 py-0.5 rounded-full text-[8px] font-black ${t.type === 'income' ? 'bg-primary-container/40 text-primary' : 'bg-error-container/20 text-error'} uppercase tracking-tighter">${t.type === 'income' ? 'Credit' : 'Debit'}</span>
+                        </div>
+                        <p class="text-[10px] font-semibold text-on-surface-variant mt-0.5 tracking-wide">${t.id} • ${fmtDate(t.date)}</p>
+                    </div>
+                </div>
+                <div class="text-right flex items-center gap-4">
+                    <div>
+                        <p class="headline-font font-black ${t.type === 'income' ? 'text-primary' : 'text-error'}">${t.type === 'income' ? '+' : '-'}${fmtFull(t.amount)}</p>
+                        <p class="text-[9px] font-bold text-outline uppercase tracking-widest">${t.category}</p>
+                    </div>
+                    ${currentRole === 'admin' ? `<button onclick="deleteTransaction('${t.id}')" class="p-2 hover:bg-error/10 rounded-full transition-colors text-outline-variant hover:text-error"><span class="material-symbols-outlined text-sm">delete</span></button>` : ''}
+                </div>
+            </div>
+        `).join('');
+            } catch (err) {
+                el.innerHTML = `<p class="text-center text-error py-8 text-sm">${err.message}</p>`;
+            }
+        }
+
+        async function deleteTransaction(id) {
+            if (currentRole !== 'admin') { showToast('Only admins can delete'); return; }
+            if (!confirm('Delete this transaction?')) return;
+            try {
+                await api('/transactions/' + id, { method: 'DELETE' });
+                showToast('Transaction deleted');
+                loadAll();
+                loadHistory();
+            } catch (err) {
+                showToast('Error: ' + err.message);
+            }
+        }
+
+        // ─── ANALYTICS PAGE ──────────────────────────────────────
+        async function loadAnalytics() {
+            try {
+                const [summaryRes, insightsRes, catsRes] = await Promise.all([
+                    api('/dashboard/summary'),
+                    api('/dashboard/insights'),
+                    api('/dashboard/categories'),
+                ]);
+
+                const s = summaryRes.data;
+                const ins = insightsRes.data;
+                const cats = catsRes.data;
+
+                document.getElementById('insight-income').textContent = fmtFull(s.totalIncome);
+                document.getElementById('insight-expense').textContent = fmtFull(s.totalExpenses);
+
+                if (ins.topExpenseCategory) {
+                    document.getElementById('insight-top-category').textContent = ins.topExpenseCategory.category;
+                    document.getElementById('insight-top-amount').textContent = fmtFull(ins.topExpenseCategory.total) + ' spent';
+                }
+
+                if (ins.topIncomeSource) {
+                    document.getElementById('insight-top-income').textContent =
+                        `${ins.topIncomeSource.name} — ${fmtFull(ins.topIncomeSource.amount)}`;
+                }
+
+                const expenses = cats.filter(c => c.type === 'expense').sort((a, b) => b.total - a.total);
+                const totalExp = s.totalExpenses || 1;
+                document.getElementById('insight-breakdown').innerHTML = expenses.map(c => `
+            <div>
+                <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span>${c.category}</span><span>${fmtFull(c.total)}</span>
+                </div>
+                <div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+                    <div class="h-full bg-primary rounded-full" style="width:${Math.round(c.total / totalExp * 100)}%"></div>
+                </div>
+            </div>
+        `).join('') || '<p class="text-xs text-on-surface-variant">No expense data yet</p>';
+
+            } catch (err) {
+                showToast('Could not load analytics');
+            }
+        }
+
+        // ─── REPORTS PAGE ────────────────────────────────────────
+        async function loadReports() {
+            try {
+                const { data } = await api('/dashboard/summary');
+                document.getElementById('report-summary').innerHTML = `
+            <div class="flex justify-between py-2 border-b border-surface-container"><span class="text-on-surface-variant">Total Transactions</span><span class="font-bold">${data.totalTransactions}</span></div>
+            <div class="flex justify-between py-2 border-b border-surface-container"><span class="text-on-surface-variant">Total Income</span><span class="font-bold text-primary">${fmtFull(data.totalIncome)}</span></div>
+            <div class="flex justify-between py-2 border-b border-surface-container"><span class="text-on-surface-variant">Total Expenses</span><span class="font-bold text-error">${fmtFull(data.totalExpenses)}</span></div>
+            <div class="flex justify-between py-2"><span class="text-on-surface-variant">Net Balance</span><span class="font-bold">${fmtFull(data.netBalance)}</span></div>
+        `;
+            } catch (_) { }
+        }
+
+        async function exportCSV() {
+            try {
+                const { data } = await api('/transactions?limit=100&order=desc');
+                const header = 'ID,Name,Type,Category,Amount,Date,Notes';
+                const rows = data.map(t =>
+                    `${t.id},"${t.name}",${t.type},${t.category},${t.amount},${t.date},"${t.notes || ''}"`
+                );
+                download('transactions.csv', [header, ...rows].join('\n'), 'text/csv');
+                showToast('CSV exported');
+            } catch (_) { showToast('Export failed — backend offline?'); }
+        }
+        async function exportJSON() {
+            try {
+                const { data } = await api('/transactions?limit=100&order=desc');
+                download('transactions.json', JSON.stringify(data, null, 2), 'application/json');
+                showToast('JSON exported');
+            } catch (_) { showToast('Export failed — backend offline?'); }
+        }
+        function download(name, content, type) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([content], { type }));
+            a.download = name; a.click();
+        }
+
+        // ─── MODAL — ADD TRANSACTION ─────────────────────────────
+        function openModal() {
+            if (currentRole !== 'admin') { showToast('Viewers cannot add transactions'); return; }
+            document.getElementById('modal').classList.add('open');
+            document.getElementById('form-date').value = new Date().toISOString().split('T')[0];
+        }
+        function closeModal() { document.getElementById('modal').classList.remove('open'); }
+        function closeModalOutside(e) { if (e.target.id === 'modal') closeModal(); }
+
+        async function submitTransaction() {
+            const name = document.getElementById('form-name').value.trim();
+            const type = document.getElementById('form-type').value;
+            const category = document.getElementById('form-category').value;
+            const amount = parseFloat(document.getElementById('form-amount').value);
+            const date = document.getElementById('form-date').value;
+            const errEl = document.getElementById('form-error');
+
+            if (!name || !amount || !date) {
+                errEl.textContent = 'Please fill in name, amount and date.';
+                errEl.classList.remove('hidden'); return;
+            }
+            if (amount <= 0) {
+                errEl.textContent = 'Amount must be greater than 0.';
+                errEl.classList.remove('hidden'); return;
+            }
+            errEl.classList.add('hidden');
+
+            const icons = { Revenue: 'payments', Assets: 'architecture', Operational: 'home_work', Marketing: 'campaign', Fees: 'description', Payroll: 'badge', Other: 'receipt' };
+
+            try {
+                await api('/transactions', {
+                    method: 'POST',
+                    body: JSON.stringify({ name, type, category, amount, date, icon: icons[category] || 'receipt' }),
+                });
+                document.getElementById('form-name').value = '';
+                document.getElementById('form-amount').value = '';
+                closeModal();
+                showToast('Transaction added!');
+                loadAll();
+                // Refresh history if visible
+                if (document.getElementById('page-history').classList.contains('active')) loadHistory();
+            } catch (err) {
+                errEl.textContent = 'Error: ' + err.message;
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        // ─── DARK MODE ───────────────────────────────────────────
+        function toggleDark() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            const knob = document.getElementById('dark-knob');
+            const toggle = document.getElementById('dark-toggle');
+            if (isDark) {
+                toggle.classList.add('bg-primary'); toggle.classList.remove('bg-surface-container-high');
+                knob.style.left = '26px';
+            } else {
+                toggle.classList.remove('bg-primary'); toggle.classList.add('bg-surface-container-high');
+                knob.style.left = '2px';
+            }
+            localStorage.setItem('pe_dark', isDark);
+        }
+
+        // ─── SETTINGS ────────────────────────────────────────────
+        async function clearData() {
+            if (!confirm('This will delete ALL transactions from the backend database. Continue?')) return;
+            showToast('Cannot bulk-delete from UI — use the backend directly.');
+        }
+
+        // ─── SIDEBAR ─────────────────────────────────────────────
+        function toggleSidebar() {
+            document.getElementById('sidebar-overlay').classList.toggle('open');
+            updateSidebarRole();
+            renderUsersList();
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar-overlay').classList.remove('open');
+        }
+        function sidebarNav(page) {
+            closeSidebar();
+            showPage(page);
+            ['portfolio', 'analytics', 'history', 'reports', 'settings'].forEach(p => {
+                const el = document.getElementById('sb-' + p);
+                if (el) el.classList.toggle('active', p === page);
+            });
+        }
+        function updateSidebarRole() {
+            const isAdmin = currentRole === 'admin';
+            document.getElementById('sidebar-role-label').textContent = isAdmin ? 'Admin · Full Access' : 'Viewer · Read Only';
+            const adminBtn = document.getElementById('sb-role-admin');
+            const viewerBtn = document.getElementById('sb-role-viewer');
+            if (adminBtn && viewerBtn) {
+                adminBtn.className = isAdmin
+                    ? 'flex-1 py-2 text-xs font-bold rounded-full bg-primary text-on-primary transition-colors'
+                    : 'flex-1 py-2 text-xs font-bold rounded-full border border-surface-container-high hover:bg-surface-container transition-colors';
+                viewerBtn.className = !isAdmin
+                    ? 'flex-1 py-2 text-xs font-bold rounded-full bg-primary text-on-primary transition-colors'
+                    : 'flex-1 py-2 text-xs font-bold rounded-full border border-surface-container-high hover:bg-surface-container transition-colors';
+            }
+        }
+
+        // ─── TOAST ───────────────────────────────────────────────
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2800);
+        }
+
+        // ─── INIT ────────────────────────────────────────────────
+        if (localStorage.getItem('pe_dark') === 'true') {
+            document.documentElement.classList.add('dark');
+            const toggle = document.getElementById('dark-toggle');
+            const knob = document.getElementById('dark-knob');
+            if (toggle) toggle.classList.add('bg-primary');
+            if (knob) knob.style.left = '26px';
+        }
+
+        // Boot sequence
+        (async () => {
+            setRole(currentRole);   // apply role UI immediately
+
+            // Try to resolve a real user ID from the backend
+            try {
+                const res = await fetch(API + '/users', { headers: { 'Content-Type': 'application/json' } });
+                if (res.ok) {
+                    const json = await res.json();
+                    cachedUsers = json.data || [];
+                    // If we don't have a stored user ID, pick the first admin
+                    if (!currentUserId) {
+                        const admin = cachedUsers.find(u => u.role === 'admin' && u.status === 'active');
+                        if (admin) {
+                            currentUserId = admin.id;
+                            localStorage.setItem('pe_user_id', admin.id);
+                        }
+                    }
+                }
+            } catch (_) { /* backend not running — banner will show on first API call */ }
+
+            loadAll();
+        })();
+    </script>
+</body>
+
+</html>
